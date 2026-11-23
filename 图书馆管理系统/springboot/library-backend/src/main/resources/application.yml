@@ -1,0 +1,54 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: library-backend
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/library?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: password
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 1
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: library
+    password: library123
+    virtual-host: / #隔离
+
+    #消息监听
+    publisher-confirm-type: correlated #生产者到交换机的回执
+    publisher-returns: true #开启退回支持
+    template:
+      mandatory: true #要求无法路由的消息退回给发送端
+
+    listener:
+      type: simple #用"简单监听器容器"
+      simple:
+        acknowledge-mode: auto #自动 ACK。方法正常返回，容器自动 basicAck（消费成功，消息删除）；方法抛出异常，容器自动 basicNack（消费失败，走下面的逻辑）。
+        default-requeue-rejected: false #失败后不重回队列
+        retry: #失败后尝试
+          enabled: true #启用重试机制
+          max-retries: 2 #最多重试2次
+          initial-interval: 1s #首次重试等1秒
+          multiplier: 2 #每次间隔×2
+          max-interval: 5s #间隔上限5秒
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 打印SQL到控制台
+  global-config:
+    db-config:
+      id-type: auto # 主键自增
+
+jwt:
+  secret-key: bXktbGlicmFyeS1qd3Qtc2VjcmV0LWtleS0zMi1ieXRlcw==
+  expire-hours: 2

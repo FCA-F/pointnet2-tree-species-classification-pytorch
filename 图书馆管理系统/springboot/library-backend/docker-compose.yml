@@ -1,0 +1,46 @@
+services:
+  redis:
+    image: redis:7
+    container_name: library-redis
+    ports:
+      - "6379:6379"
+
+  backend:
+    image: library-backend:1.0
+    container_name: library-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/library?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: password
+    command:
+      - "--spring.data.redis.host=redis"
+      - "--spring.data.redis.port=6379"
+      - "--spring.data.redis.database=1"
+    depends_on:
+      - redis
+
+  frontend:
+    image: library-frontend:1.0
+    container_name: library-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: library-rabbitmq
+    hostname: library-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: library
+      RABBITMQ_DEFAULT_PASS: library123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - library-rabbitmq-data:/var/lib/rabbitmq
+
+volumes:
+  library-rabbitmq-data:
